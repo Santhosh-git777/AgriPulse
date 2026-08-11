@@ -1,0 +1,27 @@
+# Environment & Credentials
+.env
+.env/
+.env*
+
+# Python Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Python Bytecode & Caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temporary Artifacts
+*.log
+.system_generated/
+scratch/

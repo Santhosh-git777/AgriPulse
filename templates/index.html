@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriPulse — Weather-Aware Field Intelligence Bridge</title>
+  <meta name="description" content="AI-powered real-time bridge connecting raw crop leaf photos, farmer location, live weather, and unstructured field observations to actionable agronomic guidance.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Ambient Atmospheric Particles Background -->
+  <div class="agri-particle-bg" aria-hidden="true">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+  </div>
+
+  <!-- Floating Translucent Glass Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="brand-icon">🌱</span>
+        <div>
+          <h1 class="brand-title">AgriPulse</h1>
+          <p class="brand-subtitle" data-i18n="sub_title">Field-to-Agronomic Guidance Bridge</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="startDemoBtn" class="btn btn-special btn-sm demo-trigger-btn" title="Launch 2-Minute Guided Hackathon Demo" data-i18n="btn_demo">🚀 Live Demo</button>
+        <select id="langSelect" class="lang-select" aria-label="Select Interface Language" title="Interface Language">
+          <option value="en">English 🇬🇧</option>
+          <option value="te">తెలుగు 🇮🇳</option>
+          <option value="hi">हिन्दी 🇮🇳</option>
+        </select>
+        <div id="aiModeBadge" class="ai-mode-badge" aria-live="polite">
+          <span class="ai-badge-dot"></span> <span id="aiBadgeText" data-i18n="ai_checking">Checking AI Engine...</span>
+        </div>
+        <div id="statusBadge" class="status-badge status-loading" aria-live="polite">
+          <span class="dot"></span> <span class="badge-text" data-i18n="status_connecting">Connecting...</span>
+        </div>
+        <button id="themeToggle" class="btn-icon" aria-label="Toggle Dark/Light Theme" title="Toggle Theme">
+          <span class="icon">🌙</span>
+        </button>
+        <button id="mobileNavToggle" class="btn-icon mobile-only" aria-label="Toggle Navigation Menu">
+          <span class="icon">☰</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="app-nav">
+      <div class="nav-container">
+        <button class="nav-link active" data-tab="dashboard">📊 <span data-i18n="nav_dash">Dashboard</span></button>
+        <button class="nav-link" data-tab="assessment">🌾 <span data-i18n="nav_assess">Assessment</span></button>
+        <button class="nav-link" data-tab="history">📚 <span data-i18n="nav_hist">History</span></button>
+        <button class="nav-link" data-tab="weather">🌦️ <span data-i18n="nav_weather">Weather</span></button>
+        <button class="nav-link" data-tab="risk">⚠️ <span data-i18n="nav_risk">Crop Risk</span></button>
+        <button class="nav-link" data-tab="crops">🌱 <span data-i18n="nav_crops">My Crops</span></button>
+        <button class="nav-link" data-tab="assistant">🤖 <span data-i18n="nav_assistant">Assistant</span></button>
+        <button class="nav-link" data-tab="expert">👨‍🌾 <span data-i18n="nav_expert">Expert Help</span></button>
+        <button class="nav-link" data-tab="resources">📖 <span data-i18n="nav_res">Resources</span></button>
+        <button class="nav-link" data-tab="about">ℹ️ <span data-i18n="nav_about">About</span></button>
+        <button class="nav-link" data-tab="settings">⚙️ <span data-i18n="nav_settings">Settings</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-layout">
+
+    <!-- ==================== TAB 1: DASHBOARD ("FIELD COMMAND CENTER") ==================== -->
+    <div id="tab-dashboard" class="tab-content active atmosphere-command-center">
+      <div class="dash-welcome">
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            <span data-i18n="badge_dash_cmd">FIELD COMMAND CENTER</span>
+          </div>
+          <div id="dashLocationSourceBadge" class="engine-badge" style="font-size: 0.75rem;" data-i18n="src_live_gps">🟢 Live Device Location</div>
+        </div>
+        <h2 class="section-title" data-i18n="title_dash_cmd">📊 AgriPulse Command Center</h2>
+        <p class="section-subtitle" id="dashLocationSubtitle" data-i18n="sub_dash_cmd">Real-time agricultural decision intelligence & microclimate vectors.</p>
+      </div>
+
+      <!-- Action Window Signature Banner (Dominates Dashboard Top) -->
+      <article id="dashTriageBanner" class="triage-banner state-act card-action" style="margin-bottom: 24px;">
+        <div class="triage-header">
+          <span class="triage-icon">🚨</span>
+          <div>
+            <span class="triage-label" data-i18n="lbl_mission_directive">MISSION CONTROL ACTION WINDOW DIRECTIVE</span>
+            <h3 class="triage-title" id="dashTriageTitle" data-i18n="title_act_window">ACT / ACTION WINDOW</h3>
+          </div>
+        </div>
+        <p class="triage-directive" id="dashTriageDirective" data-i18n="directive_act_default">Execute foliar inspection or protection before forecasted rainfall.</p>
+      </article>
+
+      <!-- Dashboard Metric Cards Grid -->
+      <div class="dashboard-grid">
+        <div class="metric-card card-field">
+          <div class="metric-header">
+            <span class="metric-label" data-i18n="lbl_m_health">Estimated Crop Health</span>
+            <span class="metric-icon">🌱</span>
+          </div>
+          <div class="metric-value" id="dashHealthValue">78 <span class="metric-unit">/ 100</span></div>
+          <p class="metric-sub text-emerald" id="dashHealthSub" data-i18n="sub_optimal_field">Optimal Field State</p>
+        </div>
+
+        <div class="metric-card card-ai">
+          <div class="metric-header">
+            <span class="metric-label" data-i18n="lbl_m_risk">Disease Risk Index</span>
+            <span class="metric-icon">⚠️</span>
+          </div>
+          <div class="metric-value text-amber" id="dashDiseaseRisk" data-i18n="risk_moderate">Moderate</div>
+          <p class="metric-sub" id="dashDiseaseSub" data-i18n="sub_humidity_vector">Relative Humidity Vector Active</p>
+        </div>
+
+        <div class="metric-card card-weather">
+          <div class="metric-header">
+            <span class="metric-label" data-i18n="lbl_m_microclimate">Live Microclimate</span>
+            <span class="metric-icon">🌦️</span>
+          </div>
+          <div class="metric-value" id="dashWeatherTemp">--°C</div>
+          <p class="metric-sub" id="dashWeatherHumidity">--% RH | Rain: -- (48h)</p>
+        </div>
+
+        <div class="metric-card card-action">
+          <div class="metric-header">
+            <span class="metric-label" data-i18n="lbl_m_next_window">Next Action Window</span>
+            <span class="metric-icon">⏳</span>
+          </div>
+          <div class="metric-value text-emerald" style="font-size: 1.1rem; line-height: 1.3;" id="dashNextAction" data-i18n="val_inspect_canopy">Inspect Lower Canopy</div>
+          <p class="metric-sub" id="dashActionSub" data-i18n="sub_target_window">Target Window: Next 12–18 Hours</p>
+        </div>
+      </div>
+
+      <!-- Smart AI Alerts Section -->
+      <div class="section-card alerts-section card-info">
+        <h3 class="card-title" data-i18n="title_smart_alerts">💡 Smart Field Alerts</h3>
+        <div class="alerts-list" id="dashAlertsList">
+          <div class="alert-box alert-amber">
+            <span class="alert-icon">🌧️</span>
+            <div>
+              <strong id="dashAlertRainTitle" data-i18n="alert_weather_title">Microclimate Weather Alert</strong>
+              <p id="dashAlertRainText" data-i18n="alert_weather_text">Select or detect a location to load real-time Open-Meteo forecasts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Scans Table / List -->
+      <div class="section-card card-info">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 class="card-title" style="margin-bottom: 0;" data-i18n="title_recent_scans">🕒 Recent Field Scans</h3>
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('assessment')" data-i18n="btn_new_scan">➕ New Field Scan</button>
+        </div>
+        <div id="dashRecentScansList" class="recent-scans-grid" style="margin-top: 16px;">
+          <p class="issue-summary" data-i18n="no_recent_scans">No recent field scans in session. Click "New Field Scan" to run visual analysis.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: ASSESSMENT ("AI FIELD SCANNER") ==================== -->
+    <div id="tab-assessment" class="tab-content atmosphere-scanner">
+      
+      <!-- Signature Living Field Scanner Hero Experience -->
+      <section class="hero-section hero-living-field">
+        <!-- SVG Perspective Grid -->
+        <svg class="hero-field-rows-svg" viewBox="0 0 1000 350" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="500" y1="0" x2="0" y2="350" stroke="rgba(16, 185, 129, 0.15)" stroke-width="1.5"/>
+          <line x1="500" y1="0" x2="250" y2="350" stroke="rgba(16, 185, 129, 0.12)" stroke-width="1.5"/>
+          <line x1="500" y1="0" x2="500" y2="350" stroke="rgba(16, 185, 129, 0.22)" stroke-width="2"/>
+          <line x1="500" y1="0" x2="750" y2="350" stroke="rgba(16, 185, 129, 0.12)" stroke-width="1.5"/>
+          <line x1="500" y1="0" x2="1000" y2="350" stroke="rgba(16, 185, 129, 0.15)" stroke-width="1.5"/>
+          <circle cx="500" cy="0" r="60" fill="rgba(16, 185, 129, 0.18)" filter="blur(14px)"/>
+        </svg>
+
+        <div class="leaf-drift leaf-1" aria-hidden="true">🍃</div>
+        <div class="leaf-drift leaf-2" aria-hidden="true">🌱</div>
+        <div class="leaf-drift leaf-3" aria-hidden="true">🌿</div>
+
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          <span data-i18n="hero_badge">AI FIELD INTELLIGENCE</span>
+        </div>
+        <h2 class="hero-title">
+          <span data-i18n="hero_title_1">SEE THE FIELD.</span><br>
+          <span data-i18n="hero_title_2">UNDERSTAND THE RISK.</span><br>
+          <span class="text-gradient" data-i18n="hero_title_3">ACT AT THE RIGHT TIME.</span>
+        </h2>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          AgriPulse combines crop vision, field observations and weather intelligence to turn real-world field evidence into an actionable decision window.
+        </p>
+
+        <div class="hero-cta-bar">
+          <button type="button" class="btn btn-special btn-large cta-glow-btn" onclick="scrollToElementWithHeaderOffset(document.getElementById('formSection'))" data-i18n="btn_submit">
+            ⚡ GENERATE FIELD INTELLIGENCE
+          </button>
+          <button type="button" class="btn btn-secondary cta-demo-btn" onclick="document.getElementById('startDemoBtn').click()" data-i18n="btn_demo">
+            🚀 START LIVE DEMO
+          </button>
+        </div>
+
+        <!-- Living AI Field Scanner Canvas -->
+        <div class="hero-scanner-container card-ai">
+          <div class="scanner-network-header">
+            <span class="pulse-dot-live"></span>
+            <span data-i18n="network_header">LIVING FIELD SCANNER NETWORK</span>
+          </div>
+
+          <div class="scanner-stage-grid">
+            <div class="intel-nodes-column">
+              <div class="node-chip node-visual"><span class="chip-icon">🌿</span> <span data-i18n="node_visual">VISUAL VISION</span></div>
+              <div class="node-chip node-context"><span class="chip-icon">🧑‍🌾</span> <span data-i18n="node_context">FIELD CONTEXT</span></div>
+              <div class="node-chip node-weather"><span class="chip-icon">🌦️</span> <span data-i18n="node_weather">WEATHER VECTOR</span></div>
+              <div class="node-chip node-location"><span class="chip-icon">📍</span> <span data-i18n="node_location">GPS LOCATION</span></div>
+            </div>
+
+            <div class="hero-scanner-stage">
+              <div class="leaf-scanner-beam"></div>
+              <svg class="scanner-leaf-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path d="M100 20 C150 50, 170 120, 100 180 C30 120, 50 50, 100 20 Z" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-width="2"/>
+                <path d="M100 20 L100 180" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <path d="M100 60 L140 40 M100 100 L150 80 M100 140 L135 125" stroke="rgba(52, 211, 153, 0.4)" stroke-width="1"/>
+                <path d="M100 60 L60 40 M100 100 L50 80 M100 140 L65 125" stroke="rgba(52, 211, 153, 0.4)" stroke-width="1"/>
+                <circle cx="85" cy="80" r="14" fill="rgba(245, 158, 11, 0.3)" stroke="#f59e0b" stroke-width="1.5"/>
+                <circle cx="85" cy="80" r="4" fill="#fde047"/>
+                <circle cx="120" cy="120" r="10" fill="rgba(239, 68, 68, 0.3)" stroke="#ef4444" stroke-width="1.5"/>
+                <circle cx="120" cy="120" r="3" fill="#fca5a5"/>
+                <rect x="70" y="65" width="30" height="30" fill="none" stroke="#10b981" stroke-width="1" stroke-dasharray="2,2"/>
+              </svg>
+              <div class="scanner-detection-tag">
+                <span class="tag-dot"></span> <span data-i18n="tag_visual_evidence">VISUAL EVIDENCE DETECTED</span>
+              </div>
+            </div>
+
+            <div class="signature-action-destination card-action">
+              <span class="destination-label" data-i18n="lbl_destination_directive">DESTINATION DIRECTIVE</span>
+              <div class="destination-title" data-i18n="title_field_intel">⚡ FIELD INTELLIGENCE</div>
+              <div class="destination-badge" data-i18n="badge_act_window">🟢 ACTION WINDOW</div>
+              <div class="destination-sub" data-i18n="sub_field_active">Field Management Active</div>
+            </div>
+          </div>
+
+          <div class="hero-pipeline-counter">
+            <div class="counter-step step-done" data-hero-step="1">
+              <span class="c-num">01</span> <span class="c-text" data-i18n="pipe_crop">CROP</span>
+            </div>
+            <span class="c-arrow">→</span>
+            <div class="counter-step step-active" data-hero-step="2">
+              <span class="c-num">02</span> <span class="c-text" data-i18n="pipe_ai">AI VISION</span>
+            </div>
+            <span class="c-arrow">→</span>
+            <div class="counter-step" data-hero-step="3">
+              <span class="c-num">03</span> <span class="c-text" data-i18n="pipe_weather">WEATHER</span>
+            </div>
+            <span class="c-arrow">→</span>
+            <div class="counter-step" data-hero-step="4">
+              <span class="c-num">04</span> <span class="c-text" data-i18n="pipe_evidence">EVIDENCE</span>
+            </div>
+            <span class="c-arrow">→</span>
+            <div class="counter-step step-result" data-hero-step="5">
+              <span class="c-num">05</span> <span class="c-text" data-i18n="pipe_action">ACTION</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Input Form Section -->
+      <section id="formSection" class="section-card form-section card-field" aria-labelledby="formHeading">
+        <div class="section-header">
+          <div class="hero-badge" style="margin-bottom: 6px;">
+            <span class="hero-badge-dot"></span>
+            <span data-i18n="form_badge">MULTIMODAL FIELD SCANNER</span>
+          </div>
+          <h2 id="formHeading" class="section-title" data-i18n="form_title">FIELD SCAN</h2>
+          <p class="section-subtitle" data-i18n="form_sub">Upload a leaf or crop image, specify crop context, and detect microclimate coordinates.</p>
+        </div>
+
+        <!-- Demo Presets Bar -->
+        <div class="demo-presets-container">
+          <span class="preset-label" data-i18n="preset_label">⚡ DEMO SCENARIO PRESETS:</span>
+          <button type="button" class="preset-pill" data-preset="tomato" data-i18n="preset_tomato">🍅 Tomato Early Blight</button>
+          <button type="button" class="preset-pill" data-preset="rice" data-i18n="preset_rice">🌾 Rice Humidity Risk</button>
+          <button type="button" class="preset-pill" data-preset="chilli" data-i18n="preset_chilli">🌶️ Expert Review Sample</button>
+        </div>
+
+        <form id="assessmentForm" class="assessment-form" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="cropTypeSelect" class="form-label"><span data-i18n="lbl_crop">Target Crop Type</span> <span class="required">*</span></label>
+            <div class="crop-input-wrapper">
+              <select id="cropTypeSelect" class="form-input">
+                <option value="" data-i18n="opt_select_crop">-- Select Target Crop --</option>
+                <option value="Tomato" data-i18n="opt_crop_tomato">Tomato</option>
+                <option value="Potato" data-i18n="opt_crop_potato">Potato</option>
+                <option value="Rice" data-i18n="opt_crop_rice">Rice</option>
+                <option value="Wheat" data-i18n="opt_crop_wheat">Wheat</option>
+                <option value="Corn / Maize" data-i18n="opt_crop_maize">Corn / Maize</option>
+                <option value="Cotton" data-i18n="opt_crop_cotton">Cotton</option>
+                <option value="Soybean" data-i18n="opt_crop_soybean">Soybean</option>
+                <option value="Apple" data-i18n="opt_crop_apple">Apple</option>
+                <option value="Custom" data-i18n="opt_crop_custom">Other / Custom Crop...</option>
+              </select>
+              <input type="text" id="cropTypeCustom" class="form-input hidden" placeholder="Type custom crop name (e.g. Groundnut)..." data-i18n-placeholder="ph_custom_crop">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"><span data-i18n="lbl_photo">Diseased Leaf / Crop Photo</span> <span class="required">*</span></label>
+            <div id="imageDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload crop photo dropzone">
+              <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" class="file-input-hidden">
+              <div id="dropzoneContent" class="dropzone-content">
+                <span class="dropzone-icon">📷</span>
+                <p class="dropzone-text"><strong data-i18n="dz_drag">Drag & Drop</strong> <span data-i18n="dz_text">leaf photo here or</span> <span class="link-text" data-i18n="dz_browse">browse files</span></p>
+                <p class="dropzone-hint" data-i18n="dz_hint">Supports JPG, PNG, WEBP (Max 10MB)</p>
+              </div>
+              <div id="imagePreviewContainer" class="image-preview-container hidden">
+                <div class="preview-wrapper">
+                  <div id="imageScannerBeam" class="scanning-laser hidden"></div>
+                  <img id="imagePreview" src="" alt="Selected crop leaf preview">
+                  <div class="preview-meta">
+                    <span id="previewFilename" class="preview-filename">leaf_photo.jpg</span>
+                    <span id="previewDimensions" class="preview-dims">-- × --</span>
+                    <span id="previewSize" class="preview-size">-- KB</span>
+                  </div>
+                </div>
+                <div class="preview-controls">
+                  <button type="button" id="replaceImageBtn" class="btn btn-secondary btn-sm" data-i18n="btn_replace">📷 Replace Photo</button>
+                  <button type="button" id="removeImageBtn" class="btn btn-danger btn-sm" data-i18n="btn_remove">✕ Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"><span data-i18n="lbl_location">Field Location Coordinates</span> <span class="required">*</span></label>
+            <div class="location-controls">
+              <button type="button" id="getGpsBtn" class="btn btn-secondary">
+                <span class="icon">📍</span> <span data-i18n="btn_gps">Detect GPS Location</span>
+              </button>
+              <span id="locationStatus" class="location-status-text" data-i18n="status_gps_auto">Coordinates auto-fetch live microclimate weather</span>
+            </div>
+            <div class="coords-grid">
+              <div>
+                <label for="latitudeInput" class="sub-label" data-i18n="lbl_lat">Latitude (°N/S)</label>
+                <input type="number" step="any" id="latitudeInput" name="latitude" class="form-input" placeholder="e.g. 16.5062" data-i18n-placeholder="ph_lat" required>
+              </div>
+              <div>
+                <label for="longitudeInput" class="sub-label" data-i18n="lbl_lon">Longitude (°E/W)</label>
+                <input type="number" step="any" id="longitudeInput" name="longitude" class="form-input" placeholder="e.g. 80.6480" data-i18n-placeholder="ph_lon" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="farmerNotes" class="form-label" data-i18n="lbl_notes">Farmer's Unstructured Description</label>
+            <textarea id="farmerNotes" name="farmer_notes" class="form-textarea" rows="3" placeholder="Describe observed symptoms, onset timing, affected plant parts, or recent field weather (e.g. 'Yellow spots appeared 2 days ago on lower leaves after heavy morning dew')..." data-i18n-placeholder="ph_farmer_notes"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn btn-special btn-large cta-glow-btn">
+              <span class="btn-text" data-i18n="btn_submit">Generate Field Intelligence</span>
+              <span class="btn-icon">⚡</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 6-Stage Progress Nodes Loading Container -->
+      <section id="analysisPipeline" class="section-card pipeline-section card-ai hidden" aria-live="polite">
+        <div class="pipeline-header">
+          <span class="pulse-spinner"></span>
+          <div>
+            <h3 class="pipeline-title" data-i18n="title_pipeline">FIELD INTELLIGENCE PROCESSING</h3>
+            <p id="pipelineStatusText" class="pipeline-subtitle" data-i18n="sub_pipeline">Analyzing leaf patterns...</p>
+          </div>
+        </div>
+        <div class="pipeline-steps">
+          <div class="pipeline-step step-active" data-step="1">
+            <span class="step-num">01</span>
+            <span class="step-label" data-i18n="pstep_1">VISUAL SCAN</span>
+          </div>
+          <div class="pipeline-step" data-step="2">
+            <span class="step-num">02</span>
+            <span class="step-label" data-i18n="pstep_2">SYMPTOM ANALYSIS</span>
+          </div>
+          <div class="pipeline-step" data-step="3">
+            <span class="step-num">03</span>
+            <span class="step-label" data-i18n="pstep_3">FARMER CONTEXT</span>
+          </div>
+          <div class="pipeline-step" data-step="4">
+            <span class="step-num">04</span>
+            <span class="step-label" data-i18n="pstep_4">WEATHER FUSION</span>
+          </div>
+          <div class="pipeline-step" data-step="5">
+            <span class="step-num">05</span>
+            <span class="step-label" data-i18n="pstep_5">EVIDENCE REASONING</span>
+          </div>
+          <div class="pipeline-step" data-step="6">
+            <span class="step-num">06</span>
+            <span class="step-label" data-i18n="pstep_6">ACTION WINDOW</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Session History Chips Container -->
+      <section id="sessionHistorySection" class="session-history-container hidden">
+        <span class="history-label" data-i18n="lbl_recent_session">🕒 Recent Session Assessments:</span>
+        <div id="sessionHistoryList" class="history-chips-list"></div>
+      </section>
+
+      <!-- Results Section -->
+      <section id="resultsSection" class="section-card results-section card-info hidden" aria-labelledby="resultsHeading">
+        <div class="results-header">
+          <div>
+            <div class="report-badge-row">
+              <span id="aiEngineBadge" class="engine-badge" data-i18n="badge_live_gemini">⚡ Live Gemini 3.6 Flash</span>
+              <span id="reportLocationBadge" class="location-badge" data-i18n="badge_coords">📍 Field Coordinates</span>
+            </div>
+            <h2 id="resultsHeading" class="section-title" data-i18n="title_report">Agronomic Field Intelligence Report</h2>
+            <p class="section-subtitle" id="reportMeta" data-i18n="sub_report">Analysis generated based on multi-modal evidence fusion.</p>
+          </div>
+          <div class="results-actions">
+            <button type="button" id="printAdvisoryBtn" class="btn btn-secondary btn-sm" title="Print 1-Page Paper Advisory" data-i18n="btn_print">🖨️ Print Advisory</button>
+            <button type="button" id="shareAdvisoryBtn" class="btn btn-secondary btn-sm" title="Share Advisory Summary" data-i18n="btn_share">📤 Share</button>
+            <button type="button" id="newAssessmentBtn" class="btn btn-secondary btn-sm" data-i18n="btn_new_assessment">➕ New Assessment</button>
+          </div>
+        </div>
+
+        <article id="triageBanner" class="triage-banner card-action" aria-live="polite">
+          <div class="triage-header">
+            <span id="triageIcon" class="triage-icon">🚨</span>
+            <div>
+              <span class="triage-label" data-i18n="lbl_directive">FIELD DECISION DIRECTIVE</span>
+              <h3 id="triageStateTitle" class="triage-title" data-i18n="title_act_window">ACT / ACTION WINDOW</h3>
+            </div>
+          </div>
+          <p id="triageDirective" class="triage-directive" data-i18n="directive_act_default">Execute field protection before forecasted rainfall.</p>
+        </article>
+
+        <div class="results-grid">
+          <article class="info-card card-ai">
+            <h3 class="card-title" data-i18n="title_suspected_issues">🔍 Suspected Agronomic Issues</h3>
+            <div id="suspectedIssuesList" class="issues-list"></div>
+          </article>
+
+          <article class="info-card weather-card card-weather">
+            <h3 class="card-title" data-i18n="title_weather_vector">🌦️ Microclimate & Weather Vector</h3>
+            <div id="weatherSummaryContent" class="weather-content"></div>
+          </article>
+        </div>
+
+        <article class="info-card evidence-card card-info">
+          <h3 class="card-title" data-i18n="title_evidence_matrix">🧩 Multi-Modal Evidence & Reasoning Matrix</h3>
+          <div class="evidence-columns">
+            <div class="evidence-column">
+              <h4 class="evidence-subtitle"><span class="ev-icon">👁️</span> <span data-i18n="ev_visual">Visual Symptoms (Gemini Vision)</span></h4>
+              <ul id="visualEvidenceList" class="evidence-list"></ul>
+            </div>
+            <div class="evidence-column">
+              <h4 class="evidence-subtitle"><span class="ev-icon">📝</span> <span data-i18n="ev_context">Farmer Context</span></h4>
+              <ul id="textualEvidenceList" class="evidence-list"></ul>
+            </div>
+            <div class="evidence-column">
+              <h4 class="evidence-subtitle"><span class="ev-icon">🌧️</span> <span data-i18n="ev_env">Microclimate Factors</span></h4>
+              <ul id="environmentalEvidenceList" class="evidence-list"></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="info-card action-window-card card-action">
+          <h3 class="card-title" data-i18n="title_actions">⏳ Recommended Field-Level Actions</h3>
+          <div class="action-window-header">
+            <span class="window-badge"><span data-i18n="lbl_target_window">Target Window:</span> <strong id="actionTimingWindow">Next 12–18 Hours</strong></span>
+          </div>
+          <ol id="actionStepsList" class="action-steps-list"></ol>
+        </article>
+
+        <footer class="disclaimers-box">
+          <h4 class="disclaimer-title" data-i18n="title_disclaimers">⚠️ Agronomic Safety Disclaimers</h4>
+          <ul id="disclaimersList" class="disclaimers-list"></ul>
+        </footer>
+      </section>
+
+      <section id="errorCard" class="section-card error-card hidden" role="alert">
+        <div class="error-icon" id="errorIcon">⚠️</div>
+        <h3 class="error-title" id="errorTitle" data-i18n="title_error">Service Exception</h3>
+        <p class="error-message" id="errorMessage" data-i18n="msg_error">An unexpected error occurred while processing field intelligence.</p>
+        <button type="button" id="dismissErrorBtn" class="btn btn-secondary" data-i18n="btn_try_again">Try Again</button>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 3: HISTORY ("FIELD INTELLIGENCE TIMELINE") ==================== -->
+    <div id="tab-history" class="tab-content atmosphere-timeline">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="title_history">📚 Field Intelligence Timeline</h2>
+        <p class="section-subtitle" data-i18n="sub_history">Chronological record of multi-modal field assessments and Action Window directives.</p>
+      </div>
+      <div class="timeline-tree-wrapper">
+        <div id="historyFullList" class="history-timeline-list">
+          <p class="issue-summary" data-i18n="no_history">No assessment history recorded yet. Run a field assessment to view past advisories.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: WEATHER INTELLIGENCE ("MICROCLIMATE INTELLIGENCE") ==================== -->
+    <div id="tab-weather" class="tab-content atmosphere-weather">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 class="section-title" data-i18n="title_weather_page">🌦️ Microclimate Intelligence Engine</h2>
+          <p class="section-subtitle" data-i18n="sub_weather_page">Live Open-Meteo microclimate monitoring & 3-day agronomic rainfall forecast.</p>
+        </div>
+        <div id="weatherLocationSourceBadge" class="engine-badge" data-i18n="src_live_gps">🟢 Live Device Location</div>
+      </div>
+
+      <div class="results-grid">
+        <div class="info-card card-weather">
+          <h3 class="card-title" data-i18n="title_active_location">📍 Active Field Location</h3>
+          <p id="weatherPageCoords" style="font-size: 1.1rem; font-weight: 700; color: var(--color-accent);" data-i18n="loc_not_detected">Location Not Detected — Click "Detect GPS Location"</p>
+          <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-top: 6px;" data-i18n="sub_weather_matrix">Live weather vectors automatically feed into the Action Window decision matrix.</p>
+        </div>
+        <div class="info-card card-weather">
+          <h3 class="card-title" data-i18n="title_current_conditions">🌡️ Current Microclimate Conditions</h3>
+          <div style="font-size: 1.3rem; font-weight: 800; color: var(--color-accent);" id="weatherPageMetrics">--°C | --% RH</div>
+          <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-top: 6px;" id="weatherPageWind">Wind: -- km/h | 48h Rain: -- mm</p>
+        </div>
+      </div>
+
+      <div class="section-card card-weather" style="margin-top: 20px;">
+        <h3 class="card-title" data-i18n="title_3day_forecast">📅 3-Day Agronomic Forecast Timeline</h3>
+        <div id="weatherForecastGrid" class="forecast-timeline-grid">
+          <div class="forecast-day-card">
+            <span class="day-name" data-i18n="day_today">Today</span>
+            <span class="day-temp">--°C</span>
+            <span class="day-rain">🌧️ -- mm Rain</span>
+            <span class="day-risk text-amber" data-i18n="fetching_forecast">Fetching Forecast...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: CROP RISK MONITOR ("FIELD RISK MAP") ==================== -->
+    <div id="tab-risk" class="tab-content atmosphere-risk">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="title_risk_page">⚠️ Field Risk Map & Threat Radar</h2>
+        <p class="section-subtitle" data-i18n="sub_risk_page">Real-time disease & environmental threat estimates derived from active microclimate vectors.</p>
+      </div>
+
+      <div class="section-card card-risk" style="margin-bottom: 24px; text-align: center;">
+        <h3 class="card-title" data-i18n="title_risk_radar">📡 Segmented Field Risk Radar</h3>
+        <div class="radar-wrapper" style="margin: 20px auto; max-width: 280px; position: relative;">
+          <div class="radar-sweep-beam"></div>
+          <svg viewBox="0 0 200 200" class="risk-radar-svg" width="100%" height="100%">
+            <circle cx="100" cy="100" r="90" fill="none" stroke="var(--color-border-bright)" stroke-width="1" stroke-dasharray="4,4"/>
+            <circle cx="100" cy="100" r="60" fill="none" stroke="var(--color-border-bright)" stroke-width="1" stroke-dasharray="4,4"/>
+            <circle cx="100" cy="100" r="30" fill="none" stroke="var(--color-border-bright)" stroke-width="1"/>
+            <line x1="100" y1="10" x2="100" y2="190" stroke="var(--color-border-bright)" stroke-width="1"/>
+            <line x1="10" y1="100" x2="190" y2="100" stroke="var(--color-border-bright)" stroke-width="1"/>
+            <polygon points="100,25 165,100 100,140 45,100" fill="rgba(16, 185, 129, 0.25)" stroke="var(--color-accent)" stroke-width="2.5"/>
+            <circle cx="100" cy="25" r="6" fill="#ef4444" class="pulse-node-red"/>
+            <circle cx="165" cy="100" r="6" fill="#f59e0b" class="pulse-node-amber"/>
+            <circle cx="100" cy="140" r="6" fill="#10b981" class="pulse-node-green"/>
+            <circle cx="45" cy="100" r="6" fill="#06b6d4" class="pulse-node-cyan"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="risk-cards-grid">
+        <div class="info-card risk-card border-act card-risk">
+          <div class="risk-header">
+            <h3 class="card-title" style="margin-bottom: 0;" data-i18n="risk_fungal_title">🍄 Fungal Disease Threat</h3>
+            <span id="riskFungalBadge" class="badge-strength badge-high" data-i18n="risk_high">HIGH RISK</span>
+          </div>
+          <p id="riskFungalText" class="issue-summary" style="margin-top: 8px;" data-i18n="risk_fungal_sub">High relative humidity (>75% RH) creates optimal spore germination conditions for leaf spot pathogens.</p>
+        </div>
+
+        <div class="info-card risk-card border-wait card-risk">
+          <div class="risk-header">
+            <h3 class="card-title" style="margin-bottom: 0;" data-i18n="risk_pest_title">🐛 Pest Activity Risk</h3>
+            <span id="riskPestBadge" class="badge-strength badge-medium" data-i18n="risk_moderate">MODERATE</span>
+          </div>
+          <p id="riskPestText" class="issue-summary" style="margin-top: 8px;" data-i18n="risk_pest_sub">Warm canopy temperatures favor sucking pest populations (thrips/aphids).</p>
+        </div>
+
+        <div class="info-card risk-card border-expert card-risk">
+          <div class="risk-header">
+            <h3 class="card-title" style="margin-bottom: 0;" data-i18n="risk_water_title">💧 Water & Washout Stress</h3>
+            <span id="riskWaterBadge" class="badge-strength badge-low" data-i18n="risk_low">LOW RISK</span>
+          </div>
+          <p id="riskWaterText" class="issue-summary" style="margin-top: 8px;" data-i18n="risk_water_sub">Rainfall forecast monitored against chemical washout thresholds.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 6: MY CROPS ("FARM FIELD MAP") ==================== -->
+    <div id="tab-crops" class="tab-content atmosphere-crops">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 class="section-title" data-i18n="title_crops_page">🌱 Farm Field Map & Crops Manager</h2>
+          <p class="section-subtitle" data-i18n="sub_crops_page">Track registered field plots, growth stages, and health indices.</p>
+        </div>
+        <button id="addCropBtn" class="btn btn-primary btn-sm" data-i18n="btn_add_crop">➕ Add Crop Plot</button>
+      </div>
+      <div id="myCropsGrid" class="crops-grid"></div>
+    </div>
+
+    <!-- ==================== TAB 7: AI ASSISTANT ("AGRI INTELLIGENCE CORE") ==================== -->
+    <div id="tab-assistant" class="tab-content atmosphere-assistant">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="title_assistant_page">🤖 Agri Intelligence Core Assistant</h2>
+        <p class="section-subtitle" data-i18n="sub_assistant_page">Farmer-friendly conversational assistant for crop symptoms & weather timing.</p>
+      </div>
+      <div class="chat-container card-ai">
+        <div class="assistant-hero-orb">
+          <div class="ai-orb-inner">🤖</div>
+          <span class="ai-orb-sub" data-i18n="orb_active">AGRI INTELLIGENCE CORE ACTIVE</span>
+        </div>
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-msg bot">
+            <span class="msg-avatar">🤖</span>
+            <div class="msg-bubble" data-i18n="chat_welcome">Hello! I am your AgriPulse Assistant. Ask me any field question or tap a glowing quick-action topic below.</div>
+          </div>
+        </div>
+        <div class="chat-suggestions">
+          <button class="chat-chip" data-q="🌱 Diagnose my crop" data-i18n="chip_diagnose">🌱 Diagnose my crop</button>
+          <button class="chat-chip" data-q="🌧 Check upcoming rain" data-i18n="chip_rain">🌧 Check upcoming rain</button>
+          <button class="chat-chip" data-q="🔎 What should I inspect?" data-i18n="chip_inspect">🔎 What should I inspect?</button>
+          <button class="chat-chip" data-q="📅 Find the best action window" data-i18n="chip_action_window">📅 Find the best action window</button>
+        </div>
+        <form id="chatForm" class="chat-input-bar">
+          <input type="text" id="chatInput" class="form-input" placeholder="Type your farming or crop question..." data-i18n-placeholder="ph_chat_input" required>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_send">Send ⚡</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 8: EXPERT HELP ("AGRONOMIST CONNECTION") ==================== -->
+    <div id="tab-expert" class="tab-content atmosphere-expert">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="title_expert_page">👨‍🌾 Agronomist Extension Review</h2>
+        <p class="section-subtitle" data-i18n="sub_expert_page">When symptoms are non-specific, submit your field details for extension officer review.</p>
+      </div>
+      <div class="section-card card-expert">
+        <form id="expertForm" class="assessment-form">
+          <div class="form-group">
+            <label class="form-label" data-i18n="lbl_farmer_name">Farmer Name</label>
+            <input type="text" class="form-input" placeholder="e.g. Ramesh Kumar" data-i18n-placeholder="ph_expert_name" required>
+          </div>
+          <div class="coords-grid">
+            <div>
+              <label class="sub-label" data-i18n="lbl_expert_loc">Location / Village</label>
+              <input type="text" class="form-input" placeholder="e.g. Haveli, District Extension" data-i18n-placeholder="ph_expert_loc" required>
+            </div>
+            <div>
+              <label class="sub-label" data-i18n="lbl_expert_crop">Target Crop</label>
+              <input type="text" class="form-input" placeholder="e.g. Tomato" data-i18n-placeholder="ph_expert_crop" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="lbl_expert_desc">Problem Description</label>
+            <textarea class="form-textarea" rows="3" placeholder="Detail observed symptoms and field history..." data-i18n-placeholder="ph_expert_desc" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_submit_expert">Submit Expert Review Request 👨‍🌾</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 9: RESOURCES ("AGRICULTURAL KNOWLEDGE") ==================== -->
+    <div id="tab-resources" class="tab-content atmosphere-resources">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="title_res_page">📖 Agricultural Knowledge Hub</h2>
+        <p class="section-subtitle" data-i18n="sub_res_page">Field inspection best practices, disease prevention, and weather safety guidance.</p>
+      </div>
+      <div class="results-grid">
+        <div class="info-card card-info">
+          <h3 class="card-title" data-i18n="title_prevention_rules">🍃 Disease Prevention Principles</h3>
+          <ul class="evidence-list">
+            <li data-i18n="rule_row_spacing">Ensure proper row spacing to maximize canopy ventilation and sunlight penetration.</li>
+            <li data-i18n="rule_drip_irrigation">Use drip or furrow irrigation to avoid extending leaf wetness duration.</li>
+            <li data-i18n="rule_pruning">Sanitize pruning shears with alcohol between rows to avoid mechanical transmission.</li>
+          </ul>
+        </div>
+        <div class="info-card card-info">
+          <h3 class="card-title" data-i18n="title_weather_rules">🌦️ Weather-Aware Application Rules</h3>
+          <ul class="evidence-list">
+            <li data-i18n="rule_rain_washout">Never apply foliar sprays within 6 hours of expected rain (washout threat).</li>
+            <li data-i18n="rule_wind_drift">Suspend spraying when wind velocity exceeds 15–20 km/h to prevent spray drift.</li>
+            <li data-i18n="rule_post_rain">Inspect lower canopy leaves 24 hours after heavy rain for early lesion onset.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 10: ABOUT ("AGRI PULSE STORY") ==================== -->
+    <div id="tab-about" class="tab-content atmosphere-about">
+      <div class="section-card card-ai" style="text-align: center; padding: 40px 20px;">
+        <span style="font-size: 3.5rem;">🌱</span>
+        <h2 class="section-title" style="font-size: 2rem; margin-top: 10px;">AgriPulse</h2>
+        <p class="section-subtitle" style="font-size: 1.1rem; max-width: 700px; margin: 10px auto;" data-i18n="about_desc">
+          An AI-powered real-time bridge connecting raw field observations, crop photos, farmer location, live weather forecasts, and unstructured notes to actionable field intelligence.
+        </p>
+        <div style="margin-top: 20px; font-size: 0.9rem; color: var(--color-text-secondary);" data-i18n="about_footer">
+          Built for Farmers, Agronomists & Field Decision Making • Powered by Flask, Open-Meteo & Gemini 3.6 Flash
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 11: SETTINGS ("CONTROL CENTER") ==================== -->
+    <div id="tab-settings" class="tab-content atmosphere-settings">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="title_settings_page">⚙️ System Control Center</h2>
+        <p class="section-subtitle" data-i18n="sub_settings_page">Preferences, theme, language, and prototype toggles.</p>
+      </div>
+      <div class="section-card card-info">
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label class="form-label" data-i18n="lbl_default_lang">Default Interface Language</label>
+          <select id="settingsLangSelect" class="form-input" style="max-width: 300px;">
+            <option value="en">English 🇬🇧</option>
+            <option value="te">తెలుగు 🇮🇳</option>
+            <option value="hi">हिन्दी 🇮🇳</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label class="form-label" data-i18n="lbl_theme_mode">Theme Mode</label>
+          <button id="settingsThemeBtn" class="btn btn-secondary" data-i18n="btn_toggle_theme">Toggle Theme Mode 🌙</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Guided Demo Modal Overlay -->
+  <div id="guidedDemoOverlay" class="demo-overlay hidden">
+    <div class="demo-modal card-ai">
+      <div class="demo-header">
+        <span class="demo-badge" data-i18n="demo_badge">🚀 2-MINUTE JUDGE DEMO</span>
+        <button id="closeDemoBtn" class="btn-icon">✕</button>
+      </div>
+      <h3 id="demoStepTitle" class="demo-step-title" data-i18n="demo_step1_title">Step 1: Select Demo Scenario</h3>
+      <p id="demoStepDesc" class="demo-step-desc" data-i18n="demo_step1_desc">Choose a pre-configured crop threat scenario to execute a live multimodal AI analysis pass.</p>
+      <div class="demo-actions">
+        <button class="btn btn-special" id="demoRunScenarioBtn" data-i18n="btn_run_scenario">Run Scenario ⚡</button>
+        <button class="btn btn-secondary" id="demoNextStepBtn" data-i18n="btn_next_step">Next Step →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>© 2026 AgriPulse | Powered by Flask, Open-Meteo & Gemini 3.6 Flash AI</p>
+      <p class="footer-sub" data-i18n="footer_sub">Built for Farmers, Agronomists & Field Decision Making</p>
+    </div>
+  </footer>
+
+  <!-- Modular Scripts -->
+  <script src="{{ url_for('static', filename='js/input_form.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/diagnostic_view.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
